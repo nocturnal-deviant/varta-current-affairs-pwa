@@ -1,18 +1,18 @@
-const CACHE_NAME = 'varta-shell-v3';
-const FEED_CACHE = 'varta-feeds-v1';
+const CACHE_NAME = 'varta-shell-v4';
+const FEED_CACHE = 'varta-feeds-v2';
 
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/app.js',
-  '/matcher.js',
-  '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/icons/favicon-32.png',
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './matcher.js',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,19 +38,22 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  const isFeedRequest =
+    url.origin === self.location.origin &&
+    (url.pathname.endsWith('/api/feeds') || url.pathname.endsWith('/data/feeds.json'));
 
-  // Network-first for live RSS JSON proxy with cached fallback when offline
-  if (url.origin === self.location.origin && url.pathname === '/api/feeds') {
+  // Network-first for live RSS JSON proxy or static GitHub Pages feeds.json snapshot
+  if (isFeedRequest) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          if (response && response.ok && (response.headers.get('content-type') || '').includes('json')) {
             const clone = response.clone();
-            caches.open(FEED_CACHE).then((cache) => cache.put('/api/feeds', clone));
+            caches.open(FEED_CACHE).then((cache) => cache.put('varta-latest-feeds', clone));
           }
           return response;
         })
-        .catch(() => caches.match('/api/feeds').then((cached) => cached || new Response(
+        .catch(() => caches.open(FEED_CACHE).then((c) => c.match('varta-latest-feeds')).then((cached) => cached || new Response(
           JSON.stringify({ error: 'Offline and no cached feeds yet', items: [], sources: [] }),
           { status: 503, headers: { 'Content-Type': 'application/json' } }
         )))
@@ -59,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Skip other API routes
-  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+  if (url.origin === self.location.origin && url.pathname.includes('/api/')) {
     return;
   }
 
@@ -70,11 +73,11 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           }
           return res;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
