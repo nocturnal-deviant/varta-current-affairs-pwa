@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Zero-ad, mobile-first current affairs reader for cross-checking Indian National, Rural &amp; Grassroots, and International news.">
+  <meta name="theme-color" content="#0f1115" id="meta-theme-color">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Varta">
+  <meta name="referrer" content="no-referrer">
+
+  <title>Varta — Current Affairs Cross-Check</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('varta:theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f5f0' : '#0f1115');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header & Navigation -->
+    <header class="top-chrome" id="top-chrome">
+      <div class="masthead">
+        <div class="masthead-left">
+          <h1 class="wordmark">
+            <span class="wordmark-mark" aria-hidden="true"></span>
+            Varta
+          </h1>
+          <button
+            type="button"
+            class="sync-trigger"
+            id="btn-sources"
+            aria-label="View feed status and auto-refresh timer"
+          >
+            <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+            <span id="last-updated-text">Loading feeds…</span>
+          </button>
+        </div>
+
+        <div class="masthead-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-refresh"
+            aria-label="Refresh news feeds"
+            title="Refresh feeds"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-theme"
+            aria-label="Switch color theme"
+            title="Toggle Light / Dark mode"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category & Bookmarks Filter Tabs -->
+      <nav class="tabs-bar" aria-label="News categories">
+        <div class="tabs-track" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="all" id="tab-all">All</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="national" id="tab-national">National</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rural" id="tab-rural">Rural</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="international" id="tab-international">International</button>
+          <button type="button" class="tab-btn tab-bookmarks" role="tab" aria-selected="false" data-tab="bookmarks" id="tab-bookmarks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Bookmarks</span>
+            <span class="tab-count" id="bookmark-count" hidden>0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Live Search Bar -->
+      <div class="search-row">
+        <label class="search-field" for="search-input">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Filter headlines, sources, topics…"
+            autocomplete="off"
+            enterkeyhint="search"
+            spellcheck="false"
+          >
+          <button type="button" class="search-clear" id="btn-search-clear" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </label>
+      </div>
+    </header>
+
+    <!-- Pull-to-refresh Indicator -->
+    <div class="ptr-indicator" id="ptr-indicator" aria-hidden="true">
+      <div class="ptr-pill">
+        <svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+        <span id="ptr-label">Pull to refresh</span>
+      </div>
+    </div>
+
+    <!-- Offline / Status Notice -->
+    <div class="status-banner" id="status-banner" role="status" hidden>
+      <span id="status-banner-text"></span>
+    </div>
+
+    <!-- Feed Context Strip -->
+    <div class="feed-meta-strip" id="feed-meta-strip">
+      <span id="feed-count-label">Connecting to 9 sources…</span>
+      <span class="meta-divider" aria-hidden="true">·</span>
+      <span id="next-refresh-label">Auto-refresh 15m</span>
+    </div>
+
+    <!-- Main News Stream -->
+    <main class="news-stream" id="news-stream" aria-live="polite">
+      <!-- Populated by app.js -->
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="app-footer">
+      <p>Zero ads · Zero tracking · Zero pop-ups</p>
+      <p class="footer-sub">Bookmarks stored locally on your device · Auto-updates every 15 minutes</p>
+    </footer>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+  <!-- Cross-Check Bottom Sheet -->
+  <section
+    class="bottom-sheet"
+    id="crosscheck-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cc-sheet-title"
+    hidden
+  >
+    <div class="sheet-handle-zone" data-dismiss-sheet="crosscheck-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+    </div>
+
+    <div class="sheet-header">
+      <div>
+        <p class="sheet-eyebrow">Cross-Check</p>
+        <h2 class="sheet-title" id="cc-sheet-title">Verify across sources</h2>
+      </div>
+      <button type="button" class="icon-btn icon-btn-subtle" data-close-sheet="crosscheck-sheet" aria-label="Close Cross-Check sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body" id="cc-sheet-body">
+      <!-- Populated dynamically by app.js -->
+    </div>
+  </section>
+
+  <!-- Sources & Sync Bottom Sheet -->
+  <section
+    class="bottom-sheet"
+    id="sources-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sources-sheet-title"
+    hidden
+  >
+    <div class="sheet-handle-zone" data-dismiss-sheet="sources-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+    </div>
+
+    <div class="sheet-header">
+      <div>
+        <p class="sheet-eyebrow">Feed Status</p>
+        <h2 class="sheet-title" id="sources-sheet-title">Live sources &amp; sync</h2>
+      </div>
+      <button type="button" class="icon-btn icon-btn-subtle" data-close-sheet="sources-sheet" aria-label="Close Sources sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body" id="sources-sheet-body">
+      <!-- Populated dynamically by app.js -->
+    </div>
+  </section>
+
+  <!-- Subtle Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

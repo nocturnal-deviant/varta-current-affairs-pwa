@@ -1,0 +1,14 @@
+{
+  "name": "varta-current-affairs-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fast, zero-ad, mobile-first PWA for cross-checking Indian National, Rural & Grassroots, and International current affairs.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

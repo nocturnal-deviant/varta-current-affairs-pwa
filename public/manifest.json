@@ -1,0 +1,60 @@
+{
+  "id": "/",
+  "name": "Varta — Current Affairs Cross-Check",
+  "short_name": "Varta",
+  "description": "Zero-ad, mobile-first news reader for cross-checking Indian National, Rural & Grassroots, and International current affairs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "lang": "en-IN",
+  "categories": ["news", "magazines"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "National News",
+      "short_name": "National",
+      "url": "/?tab=national",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rural & Grassroots",
+      "short_name": "Rural",
+      "url": "/?tab=rural",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "International",
+      "short_name": "World",
+      "url": "/?tab=international",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Saved Bookmarks",
+      "short_name": "Bookmarks",
+      "url": "/?tab=bookmarks",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
